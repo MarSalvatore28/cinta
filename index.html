@@ -66,7 +66,32 @@ body.tecleando .caret::after{animation:none}
 .atajos{width:100%;border-collapse:collapse;font-size:14px}
 .atajos td{padding:8px 4px;border-bottom:1px solid var(--line)}
 .atajos td:first-child{white-space:nowrap;font-family:"Courier Prime",monospace;color:var(--ui2);width:42%}
-.instala{min-height:36px;padding:0 14px;border-radius:18px;background:var(--red);color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.instala{position:relative}
+.instala[hidden]{display:none}
+.instala .punto{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--desk);animation:latido 2.6s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.35);opacity:.65}}
+/* Guía para instalar en iPhone: Apple no permite instalar con un botón, así que se muestra qué tocar */
+.ios{position:fixed;inset:0;z-index:9;background:rgba(8,9,11,.55);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 12px max(64px,calc(env(safe-area-inset-bottom) + 58px))}
+.ios.ipad{justify-content:flex-start;align-items:flex-end;padding-top:max(64px,calc(env(safe-area-inset-top) + 58px))}
+.ios-c{background:var(--panel);color:var(--ui);border:1px solid var(--line);border-radius:22px;padding:18px;width:min(440px,100%);margin:0 auto;box-shadow:0 30px 70px -20px rgba(0,0,0,.9);animation:subir .35s cubic-bezier(.2,.8,.2,1)}
+.ios.ipad .ios-c{margin:0}
+@keyframes subir{from{transform:translateY(24px);opacity:0}}
+.ios-top{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.ios-top img{width:52px;height:52px;border-radius:12px;flex:none;box-shadow:0 4px 12px -4px rgba(0,0,0,.6)}
+.ios-top b{display:block;font-size:17px;font-weight:600}
+.ios-top small,.ios li small{display:block;color:var(--ui2);font-size:13px;margin-top:2px}
+.ios ol{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.ios li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;font-size:15px;line-height:1.35}
+.ios li b{font-weight:600}
+.ios .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ui) 8%,transparent);color:#0a84ff}
+.ios .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ios .btn{width:100%}
+.ios-flecha{align-self:center;margin-top:10px;color:#fff;animation:apunta 1.4s ease-in-out infinite;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.ios.ipad .ios-flecha{order:-1;margin:0 18px 8px 0;animation-name:apuntaArriba}
+.ios-flecha svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes apunta{50%{transform:translateY(8px)}}
+@keyframes apuntaArriba{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.instala .punto,.ios-flecha,.ios-c{animation:none}}
 .guia{position:fixed;z-index:8;left:12px;right:12px;bottom:max(86px,calc(env(safe-area-inset-bottom) + 80px));background:#f3eee3;color:#1b1a18;border-radius:16px;padding:14px 16px;box-shadow:0 20px 50px -16px rgba(0,0,0,.8);font-size:15px;line-height:1.45}
 .guia b{font-weight:600}
 .guia button{float:right;margin:-4px -6px 0 8px;min-height:36px;padding:0 10px;color:#7b6f60}
@@ -198,7 +223,7 @@ body.focus .exit{display:grid}
   <button class="doc" id="bDocs" aria-label="Abrir el cajón de hojas"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16v11H4z"/><path d="M4 7l2-3h12l2 3M10 11h4"/></svg><span id="title">Sin título</span><span class="saved" id="saved">Guardado</span></button>
   <button class="meta" id="bMeta" aria-label="Cambiar la meta de palabras"><b id="count">0 <small>/ 1.000</small></b><i id="prog"></i></button>
   <span class="clock" id="clock"></span>
-  <button class="instala" id="bInstallTop" hidden>Instalar</button>
+  <button class="icon instala" id="bInstallTop" hidden aria-label="Instalar Cinta como app" title="Instalar Cinta como app"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v6.5M9.2 10.8 12 13.6l2.8-2.8M10.5 18.3h3"/></svg><span class="punto"></span></button>
   <button class="icon" id="bTear" aria-label="Arrancar la hoja" title="Arrancar la hoja (Ctrl+Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v9l-2 2-2-2-2 2-2-2-2 2-2-2z"/><path d="M8 18l4 3 4-3"/></svg></button>
   <button class="icon" id="bExport" aria-label="Exportar"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
 </header>
@@ -883,6 +908,7 @@ function aviso(t, accion) {
 }
 document.addEventListener('keydown', e => {
   const m = e.ctrlKey || e.metaKey;
+  if (e.key === 'Escape' && document.querySelector('.ios')) { document.getElementById('iosOk')?.click(); return; }
   if (e.key === 'Escape') { if (abierto) cerrar(); else if (document.body.classList.contains('focus')) $('#bExit').click(); return; }
   if (m && e.key.toLowerCase() === 's') { e.preventDefault(); abrir('#pExport'); return; }
   if (m && e.key === '.') { e.preventDefault(); document.body.classList.toggle('focus'); requestAnimationFrame(render); return; }
@@ -933,8 +959,35 @@ function comoInstalar() {
   if (pedidoInstalar) return instalarAhora();
   if (enOtraApp) return guia('Estás viendo Cinta dentro de otra app. Para instalarla, <b>ábrela en ' + (esIOS ? 'Safari' : 'Chrome') + '</b>: toca el menú de esta pantalla y elige «Abrir en el navegador».');
   if (esIOS && !esSafariIOS) return guia('En iPhone solo se instala desde <b>Safari</b>. Copia la dirección y ábrela allí.');
-  if (esIOS) return guia('Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba, abajo en la pantalla) y elige <b>«Agregar a pantalla de inicio»</b>. Luego toca <b>Agregar</b>.');
+  if (esIOS) guiaIOS();
 }
+const ICO = {
+  compartir: '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg>',
+  agregar: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  listo: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+function guiaIOS() {
+  if (document.querySelector('.ios')) return;
+  const ipad = /ipad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const g = document.createElement('div');
+  g.className = 'ios' + (ipad ? ' ipad' : ''); g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Instalar Cinta');
+  g.innerHTML = `<div class="ios-c">
+    <div class="ios-top"><img src="icons/apple-touch-icon.png" alt=""><div><b>Instala Cinta en tu ${ipad ? 'iPad' : 'iPhone'}</b><small>Queda en tu pantalla de inicio, a pantalla completa y abre sin internet.</small></div></div>
+    <ol>
+      <li><span class="ico">${ICO.compartir}</span><span>Toca <b>Compartir</b> en la barra de Safari${ipad ? ', arriba a la derecha' : ''}.<small>¿No lo ves? Toca primero los tres puntos <b>⋯</b>.</small></span></li>
+      <li><span class="ico">${ICO.agregar}</span><span>Elige <b>Agregar a pantalla de inicio</b>.<small>Si no aparece, desliza la lista hacia arriba.</small></span></li>
+      <li><span class="ico">${ICO.listo}</span><span>Toca <b>Agregar</b>. Listo: abre Cinta desde su ícono.</span></li>
+    </ol>
+    <button class="btn main" id="iosOk">Entendido</button>
+  </div>
+  <div class="ios-flecha" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ipad ? 'M12 20V5M6 11l6-6 6 6' : 'M12 4v15M6 13l6 6 6-6'}"/></svg></div>`;
+  const cerrarGuia = () => { g.remove(); try { localStorage.setItem('cinta.guia', '1'); } catch (e) {} };
+  g.querySelector('#iosOk').addEventListener('click', cerrarGuia);
+  g.addEventListener('click', e => { if (e.target === g) cerrarGuia(); });
+  document.body.appendChild(g);
+}
+// Pide al navegador que no borre las hojas aunque pases días sin abrir la app
+try { navigator.storage?.persisted?.().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {}
 async function instalarAhora() {
   if (!pedidoInstalar) return;
   pedidoInstalar.prompt();
