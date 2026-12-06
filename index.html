@@ -234,6 +234,24 @@ const IDEAS = [
   'Esa noche el perro se negó a entrar en la casa.',
   'Lo que haría si nadie fuera a leer esto.'
 ];
+// Ideas iniciales de Marlo: se editan o borran desde el panel «Mis ideas»
+const IDEAS_MARLO = [
+  'Eran las 3 de la mañana y el código por fin compiló.',
+  'Escribe sobre la taza de café que te acompañó en tu peor semana.',
+  'Para todo hay solución, menos para esto.',
+  'La partida de ajedrez que perdí me enseñó algo que no esperaba.',
+  'Esa canción vuelve cada vez que pienso en ti.',
+  'Si Batman viviera en Guayaquil, su primera noche sería así.',
+  'Lo que la ESPOL no me enseñó en ningún aula.',
+  'Automaticé todo, menos lo que de verdad importaba.',
+  'Describe Samanes un domingo por la tarde.',
+  'Hoy el error no estaba en el código, estaba en mí.',
+  'Una carta a mi yo de primer semestre.',
+  'El día que un cliente me dijo que sí.',
+  'Lo que pienso cuando nadie me ve programar.',
+  'Escribe sobre alguien que siempre te pregunta si ya comiste.',
+  'Mi plan para los próximos cinco años, sin mentirme.'
+];
 const EJEMPLO = ['Texto de ejemplo: abre el cajón para empezar una hoja nueva.', '', 'Esa mañana la ciudad olía a lluvia y a pan recién hecho.', 'Saqué la máquina del armario, le puse papel y escribí', 'la primera línea sin pensarlo demasiado.'];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nuevoDoc = (papel = 'rollo', meta = 1000) => ({id: uid(), lineas: [], cur: '', papel, meta, creado: Date.now(), editado: Date.now()});
@@ -350,7 +368,7 @@ function render() {
   $('#title').textContent = titulo(d);
 }
 // Tus ideas van primero; con «solo mis ideas» activado se usan únicamente las tuyas
-const misIdeas = () => (S.ajustes.ideas || []).filter(Boolean);
+const misIdeas = () => (S.ajustes.ideas ?? IDEAS_MARLO).filter(Boolean);
 const listaIdeas = () => (S.ajustes.soloMias && misIdeas().length) ? misIdeas() : [...misIdeas(), ...IDEAS];
 const idea = () => listaIdeas()[ideaIx % listaIdeas().length];
 const otraIdea = () => { const n = listaIdeas().length; ideaIx = n < 2 ? 0 : (Math.max(ideaIx, 0) + 1 + Math.floor(Math.random() * (n - 1))) % n; };
