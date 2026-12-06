@@ -12,7 +12,8 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 - **Sprints** de 5, 10, 15 o 25 minutos.
 - **Ideas propias:** escribe tus frases para empezar (una por línea) y elige usar solo las tuyas; también trae 20 de base.
 - **Modo enfoque**, solo el papel.
-- **Escritorio oscuro** con luz de lámpara y papel marfil con textura.
+- **Ambiente según la hora:** noche con lámpara, amanecer rosado, día con luz de ventana y atardecer naranja; la luz cae sobre el papel. También se fija a mano.
+- **Arrancar la hoja:** botón de arriba, Ctrl + Enter o deslizar hacia arriba desde el riel en el celular. La hoja se va rasgada al cajón y empieza una nueva.
 - **Cajón** con todas tus hojas; se guardan solas en el navegador.
 - **Exportar:** copiar texto o Markdown, descargar .txt o una imagen PNG de la hoja.
 
@@ -23,6 +24,7 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 | Enter | Imprimir la línea |
 | Ctrl + S | Exportar |
 | Ctrl + K | Ideas |
+| Ctrl + Enter | Arrancar la hoja |
 | Ctrl + . | Modo enfoque |
 | Esc | Cerrar panel o salir del enfoque |
 
