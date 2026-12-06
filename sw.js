@@ -1,6 +1,6 @@
 // Cinta · service worker: guarda la app para que abra sin conexión.
 // La página siempre intenta traer la versión nueva primero; si no hay internet, usa la guardada.
-const VERSION = 'cinta-v1';
+const VERSION = 'cinta-v2';
 const ARCHIVOS = [
   './',
   './index.html',
