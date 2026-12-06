@@ -652,6 +652,12 @@ function ambiente() {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', c || '#0e1013');
 }
 setInterval(ambiente, 60000);
+// Atajo: abrir con #dia, #atardecer, #noche, #amanecer o #auto fija ese ambiente
+function ambienteDesdeEnlace() {
+  const h = location.hash.slice(1);
+  if (AMBIENTES[h]) { S.ajustes.amb = h; guardar(); ambiente(); }
+}
+window.addEventListener('hashchange', ambienteDesdeEnlace);
 function opcionesTinta() {
   $('#inkOpts').innerHTML = Object.entries(TINTAS).map(([k, c]) => `<button class="ink" data-ink="${k}" aria-label="Tinta ${k}" aria-pressed="${S.ajustes.tinta === k}" style="background:${c}"></button>`).join('');
 }
@@ -749,7 +755,7 @@ document.addEventListener('keydown', e => {
 });
 const ro = new ResizeObserver(() => { medir(); render(); });
 function iniciar() {
-  ambiente(); medir(); pintarTinta();
+  ambienteDesdeEnlace(); ambiente(); medir(); pintarTinta();
   $('#tSound').setAttribute('aria-pressed', S.ajustes.sonido);
   ta.value = antes = doc().cur;
   ta.setSelectionRange(ta.value.length, ta.value.length);
