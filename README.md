@@ -32,6 +32,30 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 | Ctrl + . | Modo enfoque |
 | Esc | Cerrar panel o salir del enfoque |
 
-## Usarla
+## Instalarla como app
 
-Abre `index.html` en el navegador. Para tenerla en el celular, publícala en cualquier hosting estático (GitHub Pages, Netlify o Vercel) y agrégala a la pantalla de inicio.
+Cinta es una app web instalable (PWA): funciona sin conexión y se instala desde el navegador.
+
+| Dispositivo | Cómo instalarla |
+|---|---|
+| Android | En Chrome: menú ⋮ → «Instalar app», o el botón «Instalar» del cajón |
+| iPhone y iPad | En Safari: Compartir → «Agregar a pantalla de inicio» |
+| Windows y Mac | En Chrome o Edge: ícono de instalar en la barra de direcciones, o el botón del cajón |
+
+Las hojas se guardan en cada dispositivo.
+
+## Publicarla
+
+Es un sitio estático, sin compilación. En Cloudflare Pages: conectar este repositorio, sin comando de compilación y con `/` como carpeta de salida. Cada push a `main` publica la versión nueva.
+
+## Probarla en local
+
+```bash
+python -m http.server 5190
+```
+
+Y abrir http://127.0.0.1:5190/. El modo sin conexión necesita `localhost` o HTTPS.
+
+## Créditos
+
+Tipografías Courier Prime e IBM Plex Sans, con licencia SIL Open Font License 1.1 (ver `fonts/`).
