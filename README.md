@@ -76,6 +76,10 @@ python -m http.server 5190
 
 Y abrir http://127.0.0.1:5190/. El modo sin conexión necesita `localhost` o HTTPS.
 
+## Licencia
+
+© 2026 Marlo Valle. Todos los derechos reservados: el código se puede ver, pero no copiar ni usar sin permiso. Ver `LICENSE`.
+
 ## Créditos
 
 Tipografías Courier Prime e IBM Plex Sans, con licencia SIL Open Font License 1.1 (ver `fonts/`).
