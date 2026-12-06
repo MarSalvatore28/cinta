@@ -8,6 +8,9 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 - **Tres modos:** *Máquina* (lo impreso queda), *Libre* (Retroceso con la línea vacía devuelve la línea anterior) y *Pura* (no se puede borrar nada).
 - **Sonido sintetizado:** teclas, espacio, retorno de carro y campana al acercarte al final de la línea.
 - **Tinta** negra, azul o roja, con variaciones de intensidad en cada letra.
+- **Color de hoja:** marfil, blanco, sepia, kraft o carbón (hoja oscura con tinta clara, para escribir de noche).
+- **Tamaño de letra:** pequeña, normal o grande.
+- **Detalles:** aviso de «Guardado», Deshacer al arrancar una hoja, cursor quieto mientras escribes y el cabezal baja un poco en cada tecla.
 - **Meta de palabras** con barra de progreso y aviso al cumplirla.
 - **Sprints** de 5, 10, 15 o 25 minutos.
 - **Ideas propias:** escribe tus frases para empezar (una por línea) y elige usar solo las tuyas; también trae 20 de base.
@@ -25,6 +28,7 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 | Ctrl + S | Exportar |
 | Ctrl + K | Ideas |
 | Ctrl + Enter | Arrancar la hoja |
+| Ctrl + / | Lista de atajos |
 | Ctrl + . | Modo enfoque |
 | Esc | Cerrar panel o salir del enfoque |
 
