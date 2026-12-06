@@ -15,7 +15,7 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 - **Sprints** de 5, 10, 15 o 25 minutos.
 - **Ideas propias:** escribe tus frases para empezar (una por línea) y elige usar solo las tuyas; también trae 20 de base.
 - **Modo enfoque**, solo el papel.
-- **Ambiente según la hora:** noche con lámpara, amanecer rosado, día con luz de ventana y atardecer naranja; la luz cae sobre el papel. También se fija a mano, o abriendo la app con `#dia`, `#atardecer`, `#noche` o `#auto` al final de la dirección.
+- **Ambiente según la hora:** noche con lámpara, amanecer rosado, día soleado sobre madera clara con sombras de plantas y atardecer naranja; la luz cae sobre el papel. También se fija a mano, o abriendo la app con `#dia`, `#atardecer`, `#noche` o `#auto` al final de la dirección.
 - **Arrancar la hoja:** botón de arriba, Ctrl + Enter o deslizar hacia arriba desde el riel en el celular. La hoja se va rasgada al cajón y empieza una nueva.
 - **Cajón** con todas tus hojas; se guardan solas en el navegador.
 - **Exportar:** copiar texto o Markdown, descargar .txt o una imagen PNG de la hoja.
