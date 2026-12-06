@@ -2,12 +2,24 @@
 
 Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al pulsar Enter, queda impresa en el papel. Funciona en la computadora y en el celular, sin instalar nada y sin conexión.
 
+**Pruébala:** https://cinta-32z.pages.dev
+
+![Cinta de noche, con la hoja Carbón](docs/capturas/noche-carbon.jpg)
+
+| Día | Atardecer |
+|---|---|
+| ![Cinta de día, sobre madera clara con sombras de plantas](docs/capturas/dia.jpg) | ![Cinta al atardecer, con hoja sepia](docs/capturas/atardecer.jpg) |
+| **Tinta: seis colores o el que elijas** | **Luz, color de hoja y tamaño de letra** |
+| ![Panel de tinta con los colores propios](docs/capturas/tintas.jpg) | ![Panel de luz y hoja](docs/capturas/luz-y-hoja.jpg) |
+
+<p align="center"><img src="docs/capturas/iphone-instalar.jpg" alt="Guía para instalar Cinta en iPhone" width="300"></p>
+
 ## Funciones
 
 - **Tres papeles:** rollo continuo, hoja por páginas y ficha de 12 líneas.
 - **Tres modos:** *Máquina* (lo impreso queda), *Libre* (Retroceso con la línea vacía devuelve la línea anterior) y *Pura* (no se puede borrar nada).
 - **Sonido sintetizado:** teclas, espacio, retorno de carro y campana al acercarte al final de la línea.
-- **Tinta** negra, azul o roja, con variaciones de intensidad en cada letra.
+- **Tinta** negra, azul, roja, verde, violeta o sepia, o **cualquier color** con el selector; tus colores quedan guardados. Cada letra tiene su propia intensidad, como tinta real.
 - **Color de hoja:** marfil, blanco, sepia, kraft o carbón (hoja oscura con tinta clara, para escribir de noche).
 - **Tamaño de letra:** pequeña, normal o grande.
 - **Detalles:** aviso de «Guardado», Deshacer al arrancar una hoja, cursor quieto mientras escribes y el cabezal baja un poco en cada tecla.

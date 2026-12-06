@@ -51,7 +51,8 @@ body{--pa:#f7f3ea;--paper:#f3eee3;--pb:#ece6d9;--fs:17px}
 body[data-hoja=blanco]{--pa:#ffffff;--paper:#fbfbf8;--pb:#f1f1ec}
 body[data-hoja=sepia]{--pa:#f3e7cd;--paper:#ecdcbc;--pb:#e1cda6}
 body[data-hoja=kraft]{--pa:#d6b88f;--paper:#cba97d;--pb:#bd9a6c;--rule:#b08e62}
-body[data-hoja=carbon]{--pa:#2d3137;--paper:#25292e;--pb:#1f2226;--rule:rgba(255,255,255,.08);--negra:#ece6d9;--azul:#9fc2ff;--roja:#ff8b7b}
+body{--verde:#2f6b3f;--violeta:#5a3a8a;--sepia:#6b4423}
+body[data-hoja=carbon]{--pa:#2d3137;--paper:#25292e;--pb:#1f2226;--rule:rgba(255,255,255,.08);--negra:#ece6d9;--azul:#9fc2ff;--roja:#ff8b7b;--verde:#93d4a3;--violeta:#c9adff;--sepia:#dcb88f}
 body[data-letra=s]{--fs:15px}
 body[data-letra=l]{--fs:20px}
 @media(max-width:600px){body{--fs:15px}body[data-letra=s]{--fs:13.5px}body[data-letra=l]{--fs:17px}}
@@ -136,7 +137,13 @@ main::after{content:"";position:absolute;inset:0;pointer-events:none;background:
 #cur{white-space:pre}
 .ln i{font-style:normal}
 .k0{opacity:.93}.k1{opacity:.8}.k2{position:relative;top:.06em}.k3{opacity:.87;position:relative;top:-.05em}
-.t-negra{color:var(--negra)}.t-azul{color:var(--azul)}.t-roja{color:var(--roja)}
+.t-negra{color:var(--negra)}.t-azul{color:var(--azul)}.t-roja{color:var(--roja)}.t-verde{color:var(--verde)}.t-violeta{color:var(--violeta)}.t-sepia{color:var(--sepia)}
+.inks{flex-wrap:wrap}
+.ink.propia{width:38px;height:38px}
+.pick{width:56px;height:44px;padding:0;border:0;border-radius:12px;background:none;cursor:pointer}
+.pick::-webkit-color-swatch-wrapper{padding:0}
+.pick::-webkit-color-swatch{border:1.5px solid var(--line);border-radius:12px}
+.pick::-moz-color-swatch{border:1.5px solid var(--line);border-radius:12px}
 .fresh{animation:ink calc(var(--n) * 14ms + 120ms) steps(var(--n)) both}
 @keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 #cur{position:relative}
@@ -296,7 +303,10 @@ body.focus .exit{display:grid}
 <section class="panel" id="pInk" aria-label="Tinta">
   <h2>Tinta</h2>
   <div class="inks" id="inkOpts"></div>
-  <p class="hint">Cambia el color desde la siguiente línea, como al pasar a la otra mitad de la cinta.</p>
+  <h3>Tus colores</h3>
+  <div class="row"><label for="inkPick">Elige cualquier color</label><input class="pick" type="color" id="inkPick" value="#1f4e8f"></div>
+  <div class="inks" id="inkMias"></div>
+  <p class="hint" id="inkHint">El color nuevo se usa desde la línea que estás escribiendo, como al pasar a otra parte de la cinta.</p>
 </section>
 <section class="panel" id="pIdeas" aria-label="Ideas">
   <h2>Ideas para empezar</h2>
@@ -345,7 +355,13 @@ const MODOS = {
   libre: {nombre: 'Libre', nota: 'Puedes volver', ayuda: 'Con la línea vacía, Retroceso devuelve la línea anterior al cabezal para corregirla.'},
   pura: {nombre: 'Pura', nota: 'Sin borrar', ayuda: 'Como una máquina de verdad: no se puede borrar nada. Ideal para escribir sin juzgarte.'}
 };
-const TINTAS = {negra: '#1d1c1a', azul: '#1f4e8f', roja: '#b3271e'};
+const TINTAS = {negra: '#1d1c1a', azul: '#1f4e8f', roja: '#b3271e', verde: '#2f6b3f', violeta: '#5a3a8a', sepia: '#6b4423'};
+// Una tinta es un color de la lista (por nombre) o uno elegido por ti (#rrggbb)
+const esHex = s => /^#[0-9a-f]{6}$/i.test(s || '');
+const tintaValida = k => TINTAS[k] || esHex(k) ? k : 'negra';
+const colorTinta = k => esHex(k) ? k : TINTAS[k] || TINTAS.negra;
+const attrTinta = k => { k = tintaValida(k); return esHex(k) ? ` style="color:${k}"` : ''; };
+const claseTinta = k => { k = tintaValida(k); return esHex(k) ? '' : ' t-' + k; };
 const IDEAS = [
   'La carta llegó con veinte años de retraso.',
   'Nadie en el pueblo recordaba quién había plantado ese árbol.',
@@ -496,8 +512,8 @@ function render() {
     html += '<div class="pg">';
     if (a === 0 && d.lineas.length === 0 && !d.cur) html += ideaHtml();
     for (let i = a; i < b; i++) {
-      if (i < d.lineas.length) { const l = d.lineas[i]; html += `<div class="ln t-${l.k}" data-i="${i}">${tinta(l)}</div>`; }
-      else html += `<div class="ln t-${ink}" id="cur"></div>`;
+      if (i < d.lineas.length) { const l = d.lineas[i]; html += `<div class="ln${claseTinta(l.k)}"${attrTinta(l.k)} data-i="${i}">${tinta(l)}</div>`; }
+      else html += `<div class="ln${claseTinta(ink)}"${attrTinta(ink)} id="cur"></div>`;
     }
     html += '</div>';
     if (porPag === Infinity) break;
@@ -809,13 +825,28 @@ function ambienteDesdeEnlace() {
 }
 window.addEventListener('hashchange', ambienteDesdeEnlace);
 function opcionesTinta() {
-  $('#inkOpts').innerHTML = Object.entries(TINTAS).map(([k, c]) => `<button class="ink" data-ink="${k}" aria-label="Tinta ${k}" aria-pressed="${S.ajustes.tinta === k}" style="background:${c}"></button>`).join('');
+  const t = S.ajustes.tinta;
+  $('#inkOpts').innerHTML = Object.entries(TINTAS).map(([k, c]) => `<button class="ink" data-ink="${k}" aria-label="Tinta ${k}" title="${k[0].toUpperCase() + k.slice(1)}" aria-pressed="${t === k}" style="background:${c}"></button>`).join('');
+  const mias = (S.ajustes.tintasPropias || []).filter(esHex);
+  $('#inkMias').innerHTML = mias.map(c => `<button class="ink propia" data-ink="${c}" aria-label="Tu color ${c}" title="${c}" aria-pressed="${t === c}" style="background:${c}"></button>`).join('');
+  if (esHex(t)) $('#inkPick').value = t;
 }
-$('#inkOpts').addEventListener('click', e => {
-  const b = e.target.closest('[data-ink]'); if (!b) return;
-  S.ajustes.tinta = b.dataset.ink; guardar(); opcionesTinta(); pintarTinta(); render();
+function elegirTinta(k) { S.ajustes.tinta = tintaValida(k); guardar(); opcionesTinta(); pintarTinta(); render(); }
+['#inkOpts', '#inkMias'].forEach(id => $(id).addEventListener('click', e => {
+  const b = e.target.closest('[data-ink]'); if (b) elegirTinta(b.dataset.ink);
+}));
+// Mientras mueves el selector se ve el color en vivo; al soltarlo queda guardado en «Tus colores»
+$('#inkPick').addEventListener('input', e => { if (esHex(e.target.value)) { S.ajustes.tinta = e.target.value.toLowerCase(); pintarTinta(); pintarCurTinta(); } });
+$('#inkPick').addEventListener('change', e => {
+  const c = e.target.value.toLowerCase(); if (!esHex(c)) return;
+  S.ajustes.tintasPropias = [c, ...(S.ajustes.tintasPropias || []).filter(x => x !== c)].slice(0, 8);
+  elegirTinta(c);
 });
-function pintarTinta() { $('#inkDot').style.background = TINTAS[S.ajustes.tinta]; }
+function pintarCurTinta() {
+  const el = $('#cur'), k = S.ajustes.tinta; if (!el) return;
+  el.className = 'ln' + claseTinta(k); el.style.color = esHex(k) ? k : '';
+}
+function pintarTinta() { $('#inkDot').style.background = colorTinta(S.ajustes.tinta); }
 $('#tSound').addEventListener('click', e => {
   S.ajustes.sonido = !S.ajustes.sonido; e.currentTarget.setAttribute('aria-pressed', S.ajustes.sonido);
   guardar(); if (S.ajustes.sonido) sonar('tecla'); enfocar();
@@ -883,11 +914,11 @@ $('#ePng').addEventListener('click', async () => {
   const c = document.createElement('canvas'), W = 1240, lh = 40, pad = 96;
   c.width = W; c.height = Math.max(1754 * (d.papel === 'ficha' ? .45 : 1), pad * 2 + ls.length * lh);
   const g = c.getContext('2d'), cs = getComputedStyle(document.body), v = n => cs.getPropertyValue(n).trim();
-  const tintaHoja = {negra: v('--negra') || TINTAS.negra, azul: v('--azul') || TINTAS.azul, roja: v('--roja') || TINTAS.roja};
+  const tintaHoja = Object.fromEntries(Object.keys(TINTAS).map(k => [k, v('--' + k) || TINTAS[k]]));
   g.fillStyle = v('--paper') || '#fffdf7'; g.fillRect(0, 0, W, c.height);
   if (d.papel === 'ficha') { g.strokeStyle = document.body.dataset.hoja === 'carbon' ? 'rgba(255,255,255,.1)' : '#d7e3ef'; for (let y = pad + 12; y < c.height; y += lh) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.strokeStyle = '#c8372d'; g.beginPath(); g.moveTo(0, pad - 22); g.lineTo(W, pad - 22); g.stroke(); }
   g.font = '24px "Courier Prime", "Courier New", monospace'; g.textBaseline = 'alphabetic';
-  ls.forEach((l, i) => { g.fillStyle = tintaHoja[l.k] || tintaHoja.negra; g.fillText(l.t, pad, pad + i * lh); });
+  ls.forEach((l, i) => { g.fillStyle = esHex(l.k) ? l.k : tintaHoja[l.k] || tintaHoja.negra; g.fillText(l.t, pad, pad + i * lh); });
   $('#shot').src = c.toDataURL('image/png');
   c.toBlob(b => { if (b) bajar(archivo('png'), b); }, 'image/png');
 });
