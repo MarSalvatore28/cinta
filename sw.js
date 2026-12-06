@@ -1,9 +1,8 @@
 // Cinta · service worker: guarda la app para que abra sin conexión.
 // La página siempre intenta traer la versión nueva primero; si no hay internet, usa la guardada.
-const VERSION = 'cinta-v2';
+const VERSION = 'cinta-v3';
 const ARCHIVOS = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -46,8 +45,8 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate') {
     e.respondWith(
       conLimite(r, 3500)
-        .then(res => { const copia = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copia)); return res; })
-        .catch(() => caches.match('./index.html').then(res => res || caches.match('./')))
+        .then(res => { if (res.ok) { const copia = res.clone(); caches.open(VERSION).then(c => c.put('./', copia)); } return res; })
+        .catch(() => caches.match('./'))
     );
     return;
   }
