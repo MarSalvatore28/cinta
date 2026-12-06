@@ -1,6 +1,6 @@
 // Cinta · service worker: guarda la app para que abra sin conexión.
 // La página siempre intenta traer la versión nueva primero; si no hay internet, usa la guardada.
-const VERSION = 'cinta-v3';
+const VERSION = 'cinta-v4';
 const ARCHIVOS = [
   './',
   './manifest.webmanifest',
@@ -14,8 +14,7 @@ const ARCHIVOS = [
   './fonts/courier-prime-latin-700-normal.woff2',
   './fonts/courier-prime-latin-400-italic.woff2',
   './fonts/ibm-plex-sans-latin-400-normal.woff2',
-  './fonts/ibm-plex-sans-latin-500-normal.woff2',
-  './fonts/ibm-plex-sans-latin-600-normal.woff2'
+  './fonts/ibm-plex-sans-latin-500-normal.woff2'
 ];
 
 self.addEventListener('install', e => {
