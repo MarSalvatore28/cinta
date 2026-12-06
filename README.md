@@ -46,7 +46,15 @@ Las hojas se guardan en cada dispositivo.
 
 ## Publicarla
 
-Es un sitio estático, sin compilación. En Cloudflare Pages: conectar este repositorio, sin comando de compilación y con `/` como carpeta de salida. Cada push a `main` publica la versión nueva.
+Está publicada en Cloudflare Pages: **https://cinta-32z.pages.dev**
+
+Para subir una versión nueva:
+
+```bash
+sh publicar.sh
+```
+
+El script arma `dist/` solo con los archivos de la app y la sube con `wrangler pages deploy` (hace falta haber iniciado sesión una vez con `npx wrangler login`).
 
 ## Probarla en local
 
