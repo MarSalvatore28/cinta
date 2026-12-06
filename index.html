@@ -66,6 +66,10 @@ body.tecleando .caret::after{animation:none}
 .atajos{width:100%;border-collapse:collapse;font-size:14px}
 .atajos td{padding:8px 4px;border-bottom:1px solid var(--line)}
 .atajos td:first-child{white-space:nowrap;font-family:"Courier Prime",monospace;color:var(--ui2);width:42%}
+.instala{min-height:36px;padding:0 14px;border-radius:18px;background:var(--red);color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none}
+.guia{position:fixed;z-index:8;left:12px;right:12px;bottom:max(86px,calc(env(safe-area-inset-bottom) + 80px));background:#f3eee3;color:#1b1a18;border-radius:16px;padding:14px 16px;box-shadow:0 20px 50px -16px rgba(0,0,0,.8);font-size:15px;line-height:1.45}
+.guia b{font-weight:600}
+.guia button{float:right;margin:-4px -6px 0 8px;min-height:36px;padding:0 10px;color:#7b6f60}
 .instalar{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}
 .instalar .btn{width:100%}
 .link{color:var(--ui2);text-decoration:underline;text-underline-offset:3px;min-height:40px;font-size:14px}
@@ -194,6 +198,7 @@ body.focus .exit{display:grid}
   <button class="doc" id="bDocs" aria-label="Abrir el cajón de hojas"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16v11H4z"/><path d="M4 7l2-3h12l2 3M10 11h4"/></svg><span id="title">Sin título</span><span class="saved" id="saved">Guardado</span></button>
   <button class="meta" id="bMeta" aria-label="Cambiar la meta de palabras"><b id="count">0 <small>/ 1.000</small></b><i id="prog"></i></button>
   <span class="clock" id="clock"></span>
+  <button class="instala" id="bInstallTop" hidden>Instalar</button>
   <button class="icon" id="bTear" aria-label="Arrancar la hoja" title="Arrancar la hoja (Ctrl+Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v9l-2 2-2-2-2 2-2-2-2 2-2-2z"/><path d="M8 18l4 3 4-3"/></svg></button>
   <button class="icon" id="bExport" aria-label="Exportar"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
 </header>
@@ -903,21 +908,47 @@ try {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || local)) navigator.serviceWorker.register('sw.js').catch(() => {});
 } catch (e) {}
+// Navegadores dentro de otras apps (WhatsApp, Instagram, Facebook…) no dejan instalar
+const enOtraApp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|Twitter|TikTok|Snapchat|; wv\)/i.test(navigator.userAgent);
+const esSafariIOS = esIOS && /Safari/i.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent);
+function guia(html) {
+  if (document.querySelector('.guia')) return;
+  const g = document.createElement('div'); g.className = 'guia'; g.setAttribute('role', 'note');
+  g.innerHTML = `<button aria-label="Cerrar">Cerrar</button>${html}`;
+  g.querySelector('button').addEventListener('click', () => { g.remove(); try { localStorage.setItem('cinta.guia', '1'); } catch (e) {} });
+  document.body.appendChild(g);
+}
 function mostrarInstalar() {
   const caja = $('#instalar'); if (!caja || enApp) return;
-  if (pedidoInstalar) { caja.hidden = false; $('#bInstall').hidden = false; $('#installHint').textContent = 'Queda con su ícono, en pantalla completa y abre sin internet.'; }
-  else if (esIOS) { caja.hidden = false; $('#bInstall').hidden = true; $('#installHint').textContent = 'En iPhone o iPad: abre Cinta en Safari, toca Compartir y elige «Agregar a pantalla de inicio».'; }
+  const top = $('#bInstallTop');
+  if (pedidoInstalar) {
+    top.hidden = false; caja.hidden = false; $('#bInstall').hidden = false;
+    $('#installHint').textContent = 'Queda con su ícono, en pantalla completa y abre sin internet.';
+  } else if (esIOS || enOtraApp) {
+    top.hidden = false; caja.hidden = false; $('#bInstall').hidden = true;
+    $('#installHint').textContent = esIOS ? 'En iPhone: abre Cinta en Safari, toca Compartir y elige «Agregar a pantalla de inicio».' : 'Abre esta página en Chrome para poder instalarla.';
+  }
 }
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; mostrarInstalar(); });
-$('#bInstall').addEventListener('click', async () => {
+function comoInstalar() {
+  if (pedidoInstalar) return instalarAhora();
+  if (enOtraApp) return guia('Estás viendo Cinta dentro de otra app. Para instalarla, <b>ábrela en ' + (esIOS ? 'Safari' : 'Chrome') + '</b>: toca el menú de esta pantalla y elige «Abrir en el navegador».');
+  if (esIOS && !esSafariIOS) return guia('En iPhone solo se instala desde <b>Safari</b>. Copia la dirección y ábrela allí.');
+  if (esIOS) return guia('Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba, abajo en la pantalla) y elige <b>«Agregar a pantalla de inicio»</b>. Luego toca <b>Agregar</b>.');
+}
+async function instalarAhora() {
   if (!pedidoInstalar) return;
   pedidoInstalar.prompt();
   const r = await pedidoInstalar.userChoice.catch(() => null);
-  if (r?.outcome === 'accepted') { aviso('Cinta quedó instalada'); $('#instalar').hidden = true; }
+  if (r?.outcome === 'accepted') { aviso('Cinta quedó instalada'); $('#instalar').hidden = true; $('#bInstallTop').hidden = true; }
   pedidoInstalar = null;
-});
-window.addEventListener('appinstalled', () => { $('#instalar').hidden = true; });
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; mostrarInstalar(); });
+$('#bInstall').addEventListener('click', instalarAhora);
+$('#bInstallTop').addEventListener('click', comoInstalar);
+window.addEventListener('appinstalled', () => { $('#instalar').hidden = true; $('#bInstallTop').hidden = true; });
 mostrarInstalar();
+// En iPhone, la primera vez se explica cómo instalarla
+try { if (esSafariIOS && !enApp && !localStorage.getItem('cinta.guia')) setTimeout(comoInstalar, 1500); } catch (e) {}
 
 // Con el teclado del celular abierto, la app ocupa solo la parte visible de la pantalla
 const vv = window.visualViewport;
