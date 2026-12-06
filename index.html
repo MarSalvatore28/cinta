@@ -525,15 +525,26 @@ async function copiar(t, msg) {
   try { await navigator.clipboard.writeText(t); aviso(msg); }
   catch (e) { ta.blur(); const x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (er) {} x.remove(); aviso(ok ? msg : 'No se pudo copiar en este navegador'); }
 }
-function bajar(nombre, href) {
-  try { const a = document.createElement('a'); a.href = href; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+// Dentro de Claude se guarda con su permiso de descargas; fuera, con un enlace normal
+let dl = null;
+try { window.claude?.use?.('downloads')?.then(d => { dl = d; }).catch(() => {}); } catch (e) {}
+async function bajar(nombre, data) {
+  if (dl) {
+    try { await dl.save({filename: nombre, data}); return true; }
+    catch (e) { if (e?.code === 'declined') return true; }
+  }
+  try {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type: 'text/plain;charset=utf-8'}));
+    const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch (e) { return false; }
+  return !window.claude;
 }
 const archivo = ext => (titulo(doc()).replace(/[^\p{L}\p{N} _-]/gu, '').trim().slice(0, 30) || 'cinta') + '.' + ext;
 $('#eCopy').addEventListener('click', () => copiar(texto(doc()), 'Texto copiado'));
 $('#eMd').addEventListener('click', () => { const d = doc(); copiar(`# ${titulo(d)}\n\n${texto(d).split(/\n{2,}/).map(p => p.replace(/\n/g, ' ')).join('\n\n')}\n`, 'Markdown copiado'); });
-$('#eTxt').addEventListener('click', () => {
-  bajar(archivo('txt'), URL.createObjectURL(new Blob([texto(doc())], {type: 'text/plain;charset=utf-8'})));
-  aviso('Si no empezó la descarga, usa Copiar texto');
+$('#eTxt').addEventListener('click', async () => {
+  if (!await bajar(archivo('txt'), texto(doc()) || ' ')) aviso('Si no empezó la descarga, usa Copiar texto');
 });
 $('#ePng').addEventListener('click', async () => {
   const d = doc(), ls = [...d.lineas, ...(d.cur ? [{t: d.cur, k: S.ajustes.tinta}] : [])].slice(-260);
@@ -545,8 +556,8 @@ $('#ePng').addEventListener('click', async () => {
   if (d.papel === 'ficha') { g.strokeStyle = '#d7e3ef'; for (let y = pad + 12; y < c.height; y += lh) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); } g.strokeStyle = '#c8372d'; g.beginPath(); g.moveTo(0, pad - 22); g.lineTo(W, pad - 22); g.stroke(); }
   g.font = '24px "Courier Prime", "Courier New", monospace'; g.textBaseline = 'alphabetic';
   ls.forEach((l, i) => { g.fillStyle = TINTAS[l.k] || TINTAS.negra; g.fillText(l.t, pad, pad + i * lh); });
-  const url = c.toDataURL('image/png');
-  $('#shot').src = url; bajar(archivo('png'), url);
+  $('#shot').src = c.toDataURL('image/png');
+  c.toBlob(b => { if (b) bajar(archivo('png'), b); }, 'image/png');
 });
 
 /* ---------- avisos, atajos y arranque ---------- */
