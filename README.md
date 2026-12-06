@@ -1,0 +1,30 @@
+# Cinta
+
+Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al pulsar Enter, queda impresa en el papel. Funciona en la computadora y en el celular, sin instalar nada y sin conexión.
+
+## Funciones
+
+- **Tres papeles:** rollo continuo, hoja por páginas y ficha de 12 líneas.
+- **Tres modos:** *Máquina* (lo impreso queda), *Libre* (Retroceso con la línea vacía devuelve la línea anterior) y *Pura* (no se puede borrar nada).
+- **Sonido sintetizado:** teclas, espacio, retorno de carro y campana al acercarte al final de la línea.
+- **Tinta** negra, azul o roja, con variaciones de intensidad en cada letra.
+- **Meta de palabras** con barra de progreso y aviso al cumplirla.
+- **Sprints** de 5, 10, 15 o 25 minutos.
+- **Ideas** para la primera línea.
+- **Modo enfoque**, solo el papel.
+- **Cajón** con todas tus hojas; se guardan solas en el navegador.
+- **Exportar:** copiar texto o Markdown, descargar .txt o una imagen PNG de la hoja.
+
+## Atajos
+
+| Atajo | Acción |
+|---|---|
+| Enter | Imprimir la línea |
+| Ctrl + S | Exportar |
+| Ctrl + K | Una idea |
+| Ctrl + . | Modo enfoque |
+| Esc | Cerrar panel o salir del enfoque |
+
+## Usarla
+
+Abre `index.html` en el navegador. Para tenerla en el celular, publícala en cualquier hosting estático (GitHub Pages, Netlify o Vercel) y agrégala a la pantalla de inicio.
