@@ -10,8 +10,9 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 - **Tinta** negra, azul o roja, con variaciones de intensidad en cada letra.
 - **Meta de palabras** con barra de progreso y aviso al cumplirla.
 - **Sprints** de 5, 10, 15 o 25 minutos.
-- **Ideas** para la primera línea.
+- **Ideas propias:** escribe tus frases para empezar (una por línea) y elige usar solo las tuyas; también trae 20 de base.
 - **Modo enfoque**, solo el papel.
+- **Escritorio oscuro** con luz de lámpara y papel marfil con textura.
 - **Cajón** con todas tus hojas; se guardan solas en el navegador.
 - **Exportar:** copiar texto o Markdown, descargar .txt o una imagen PNG de la hoja.
 
@@ -21,7 +22,7 @@ Máquina de escribir en el navegador. Escribes la línea sobre el cabezal y, al 
 |---|---|
 | Enter | Imprimir la línea |
 | Ctrl + S | Exportar |
-| Ctrl + K | Una idea |
+| Ctrl + K | Ideas |
 | Ctrl + . | Modo enfoque |
 | Esc | Cerrar panel o salir del enfoque |
 
