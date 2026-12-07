@@ -367,7 +367,11 @@ body.focus .exit{display:grid}
     <button class="btn main" id="eCopy">Copiar texto</button>
     <button class="btn" id="eMd">Copiar como Markdown</button>
     <button class="btn" id="eTxt">Descargar .txt</button>
+    <button class="btn" id="eShare" hidden>Compartir…</button>
     <button class="btn" id="ePng">Imagen de la hoja</button>
+  </div>
+  <div class="btns" id="traer" hidden>
+    <button class="btn" id="ePaste">Pegar texto en la hoja</button>
   </div>
   <img id="shot" alt="Imagen de la hoja">
   <p class="hint" id="exportHint">En el celular, mantén presionada la imagen para guardarla.</p>
@@ -650,7 +654,16 @@ function alEscribir() {
   }
   if (v.includes('\n')) {
     const partes = v.split('\n'); v = partes.pop();
-    partes.forEach(imprimir); hubo = true;
+    // Una línea pegada puede ser más ancha que la hoja: se corta igual que al escribir
+    partes.forEach(t => {
+      while (t.length > cols) {
+        const corte = t.lastIndexOf(' ', cols);
+        if (corte > 0) { imprimir(t.slice(0, corte)); t = t.slice(corte + 1); }
+        else { imprimir(t.slice(0, cols)); t = t.slice(cols); }
+      }
+      imprimir(t);
+    });
+    hubo = true;
   }
   while (v.length > cols) {
     const corte = v.lastIndexOf(' ', cols);
@@ -1009,6 +1022,36 @@ $('#eMd').addEventListener('click', () => { const d = doc(); copiar(`# ${titulo(
 $('#eTxt').addEventListener('click', async () => {
   if (!await bajar(archivo('txt'), texto(doc()) || ' ')) aviso('Si no empezó la descarga, usa Copiar texto');
 });
+// Compartir por el menú del sistema: en el iPhone con la app instalada, descargar un archivo suele fallar
+if (navigator.share) {
+  $('#eShare').hidden = false;
+  $('#eShare').addEventListener('click', async () => {
+    const t = texto(doc()) || ' ';
+    let datos = {title: titulo(doc()), text: t};
+    try {
+      const f = new File([t], archivo('txt'), {type: 'text/plain'});
+      if (navigator.canShare?.({files: [f]})) datos = {files: [f], title: titulo(doc())};
+    } catch (e) {}
+    try { await navigator.share(datos); }
+    catch (e) { if (e.name !== 'AbortError') aviso('No se pudo compartir. Usa Copiar texto'); }
+  });
+}
+// Pegar: el campo de escritura está oculto, así que en el celular no hay dónde mantener presionado
+if (navigator.clipboard?.readText) {
+  $('#traer').hidden = false;
+  $('#ePaste').addEventListener('click', async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); }
+    catch (e) { aviso('El navegador no dejó leer el portapapeles'); return; }
+    t = t.replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').slice(0, 20000);
+    if (!t.trim()) { aviso('No hay texto para pegar'); return; }
+    cerrar();
+    ta.value = doc().cur + t;
+    alEscribir();
+    aviso('Texto pegado');
+    enfocar();
+  });
+}
 $('#ePng').addEventListener('click', async () => {
   const d = doc(), ls = [...d.lineas, ...(d.cur ? [{t: d.cur, k: S.ajustes.tinta}] : [])].slice(-260);
   try { await document.fonts.load('24px "Courier Prime"'); } catch (e) {}
