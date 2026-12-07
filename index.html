@@ -447,12 +447,25 @@ function cargar() {
 }
 let S = cargar();
 const doc = () => S.docs.find(d => d.id === S.actual) || S.docs[0];
-let tGuardar;
+let tGuardar, falloGuardar = false;
+function escribirDisco() {
+  clearTimeout(tGuardar); tGuardar = null;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); falloGuardar = false; return true; }
+  catch (e) {
+    // Sin espacio o en navegación privada: se avisa una vez, para que la persona copie o descargue su texto
+    if (!falloGuardar) { falloGuardar = true; try { aviso('No se pudo guardar en este teléfono. Descarga o copia tu texto antes de salir.'); } catch (x) {} }
+    return false;
+  }
+}
+// Al cambiar de app o cerrar la pestaña en el celular no hay tiempo para la espera: se guarda ya
+const guardarYa = () => { if (tGuardar) escribirDisco(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardarYa(); });
+window.addEventListener('pagehide', guardarYa);
 function guardar() {
   doc().editado = Date.now();
   clearTimeout(tGuardar);
   tGuardar = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { return; }
+    if (!escribirDisco()) return;
     const s = document.getElementById('saved'); if (!s) return;
     s.classList.add('on'); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove('on'), 1400);
   }, 400);
@@ -473,7 +486,8 @@ function audio() {
       const l = ruidoLargo.getChannelData(0);
       for (let i = 0; i < l.length; i++) { const p = i / l.length; l[i] = (Math.random() * 2 - 1) * (.35 + .65 * Math.abs(Math.sin(p * 46))) * (1 - p) ** 1.4; }
     }
-    if (ac.state === 'suspended') ac.resume();
+    // 'interrupted' es de iPhone: tras una llamada o Siri el audio queda cortado hasta reanudarlo
+    if (ac.state !== 'running') ac.resume().catch(() => {});
   } catch (e) { return null; }
   return ac;
 }
@@ -620,10 +634,20 @@ function imprimir(t) {
   fresca = d.lineas.length - 1;
 }
 let antes = '';
+// Con el teclado predictivo del celular la palabra en curso sigue «en composición»: si se cambia
+// el texto del campo en ese momento, el teclado la vuelve a insertar y salen letras repetidas.
+// Mientras dura, la línea no se corta; se corta cuando el teclado suelta la palabra.
+let componiendo = false;
 function alEscribir() {
   const d = doc();
   let v = ta.value.replace(/\r/g, '').replace(/\t/g, '    ');
   let hubo = false;
+  if (componiendo) {
+    if (v.length < antes.length) sonar('borrar');
+    else if (v !== antes) { sonar('tecla'); golpeCabezal(); }
+    d.cur = v; antes = v; guardar(); pintarCur(); contar();
+    return;
+  }
   if (v.includes('\n')) {
     const partes = v.split('\n'); v = partes.pop();
     partes.forEach(imprimir); hubo = true;
@@ -648,25 +672,41 @@ function alEscribir() {
   else { if (!d.lineas.length && stack.querySelector('.idea') && v) render(); else { pintarCur(); contar(); } }
 }
 ta.addEventListener('input', alEscribir);
+ta.addEventListener('compositionstart', () => { componiendo = true; });
+ta.addEventListener('compositionend', () => {
+  componiendo = false;
+  // Fuera del evento, para que el teclado ya haya soltado la palabra antes de tocar el campo
+  setTimeout(() => { if (!componiendo && (ta.value.includes('\n') || ta.value.length > cols)) alEscribir(); }, 0);
+});
 // El cabezal baja un poquito en cada tecla, como si golpeara el papel
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 function golpeCabezal() {
   if (quieto.matches || !head.animate) return;
   head.animate([{bottom: '12px'}, {bottom: '10px'}, {bottom: '12px'}], {duration: 90, easing: 'ease-out'});
 }
+function recuperarLinea() {
+  const d = doc(), l = d.lineas.pop(); d.cur = ta.value = antes = l.t;
+  ta.setSelectionRange(l.t.length, l.t.length); sonar('borrar'); guardar(); render();
+}
 ta.addEventListener('beforeinput', e => {
-  if (S.ajustes.modo === 'pura' && /^delete/.test(e.inputType)) { e.preventDefault(); sonar('no'); }
+  if (S.ajustes.modo === 'pura' && /^delete/.test(e.inputType)) { e.preventDefault(); sonar('no'); return; }
+  // Los teclados de Android no avisan la tecla Retroceso con keydown: llega solo este evento
+  if (e.inputType === 'deleteContentBackward' && !ta.value && !componiendo && doc().lineas.length) {
+    e.preventDefault();
+    if (S.ajustes.modo === 'libre') recuperarLinea(); else sonar('no');
+  }
 });
 ta.addEventListener('keydown', e => {
   const d = doc();
   if (S.ajustes.modo === 'pura' && (e.key === 'Backspace' || e.key === 'Delete')) { e.preventDefault(); sonar('no'); return; }
   if (e.key === 'Backspace' && !ta.value && S.ajustes.modo === 'libre' && d.lineas.length) {
     e.preventDefault();
-    const l = d.lineas.pop(); d.cur = ta.value = antes = l.t;
-    ta.setSelectionRange(l.t.length, l.t.length); sonar('borrar'); guardar(); render();
-  } else if (e.key === 'Backspace' && !ta.value && d.lineas.length) sonar('no');
+    recuperarLinea();
+  } else if (e.key === 'Backspace' && !ta.value && d.lineas.length) { e.preventDefault(); sonar('no'); }
 });
 ['keyup', 'click', 'select', 'focus', 'blur'].forEach(ev => ta.addEventListener(ev, () => requestAnimationFrame(pintarCur)));
+// En el celular el cursor se mueve deslizando sobre la barra espaciadora, sin teclas
+document.addEventListener('selectionchange', () => { if (document.activeElement === ta) requestAnimationFrame(pintarCur); });
 const enfocar = () => { if (!document.querySelector('.panel.on')) ta.focus({preventScroll: true}); };
 $('#desk').addEventListener('click', e => {
   const a = e.target.closest('[data-a]')?.dataset.a;
