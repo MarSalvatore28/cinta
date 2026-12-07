@@ -246,8 +246,14 @@ body.teclado .tool .dot{top:24px}
 .toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);background:#f3eee3;color:#1b1a18;box-shadow:0 12px 30px -10px rgba(0,0,0,.8);padding:10px 16px;border-radius:12px;font-weight:500;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1}
 body.focus header,body.focus footer{display:none}
+/* Sin cabecera ni barra, el papel es la única fila: si no, cae en una fila «auto» y mide cero */
+body.focus{grid-template-rows:minmax(0,1fr)}
 .exit{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:4;opacity:.45;display:none;background:var(--bar)}
 body.focus .exit{display:grid}
+/* Mientras se escribe, el botón de salir casi desaparece para no tapar el final de la línea */
+.exit{transition:opacity .25s}
+body.focus.tecleando .exit:not(:focus-visible){opacity:.14}
+@media(prefers-reduced-motion:reduce){.exit{transition:none}}
 @media(max-width:600px){#roll{padding-inline:10px}header{gap:2px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}.meta i{width:64px}.meta{padding:0 6px}.meta b{font-size:13px}.doc{flex:0 1 auto;max-width:none;padding:0 8px}.saved{display:none}}
 /* En pantallas anchas, los botones de arriba dicen qué hacen */
 .icon .lbh{display:none}
